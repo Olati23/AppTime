@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Relógio de Precisão | Timer Astrolábio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 20% 30%, #0a0f1f, #03060c);
+            font-family: 'Courier New', 'Monaco', 'Fira Code', monospace;
+            position: relative;
+            overflow: hidden;
+            padding: 16px;
+        }
+
+        /* ENGRENAGENS DE FUNDO (estilo relojoaria antiga) */
+        .gears-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .gear {
+            position: absolute;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            opacity: 0.2;
+            filter: drop-shadow(0 0 6px rgba(218, 165, 32, 0.35));
+            transition: opacity 0.4s;
+        }
+
+        .gear-1 { width: 380px; height: 380px; top: -120px; left: -120px; animation: spinGear 45s linear infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23c9a84c' d='M50,8 L58,15 L70,13 L76,24 L88,26 L86,38 L96,47 L88,57 L92,69 L80,73 L78,85 L66,81 L56,91 L44,85 L34,89 L28,77 L16,73 L20,61 L10,51 L18,39 L14,27 L26,23 L30,11 L42,17 Z'/%3E%3Ccircle fill='%238a5a1a' cx='50' cy='50' r='15'/%3E%3Ccircle fill='%23e0b050' cx='50' cy='50' r='7'/%3E%3C/svg%3E"); }
+        .gear-2 { width: 300px; height: 300px; bottom: -100px; right: -90px; animation: spinGear 38s linear reverse; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23b89132' d='M50,12 L57,18 L68,16 L73,27 L84,29 L82,41 L92,50 L83,60 L87,72 L75,75 L72,87 L60,82 L50,93 L40,85 L30,89 L26,77 L14,73 L18,61 L8,50 L16,40 L12,28 L24,25 L28,13 L40,19 Z'/%3E%3Ccircle fill='%236b4410' cx='50' cy='50' r='13'/%3E%3Ccircle fill='%23c99e3a' cx='50' cy='50' r='6'/%3E%3C/svg%3E"); }
+        .gear-3 { width: 200px; height: 200px; top: 8%; right: 2%; animation: spinGear 24s linear infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23a07830' d='M50,15 L56,20 L66,19 L70,29 L80,31 L78,42 L87,50 L78,59 L81,70 L70,73 L67,84 L56,80 L47,89 L38,83 L29,86 L26,75 L16,71 L19,60 L10,51 L18,41 L15,30 L26,27 L30,17 L41,21 Z'/%3E%3Ccircle fill='%23945e1c' cx='50' cy='50' r='11'/%3E%3C/svg%3E"); }
+        .gear-4 { width: 240px; height: 240px; bottom: 4%; left: 1%; animation: spinGear 30s linear reverse; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23d4aa4a' d='M50,13 L57,19 L67,17 L72,28 L83,30 L80,42 L91,51 L82,61 L86,73 L74,76 L71,88 L59,83 L49,94 L39,87 L29,90 L26,78 L14,74 L18,62 L7,51 L16,41 L13,29 L25,26 L29,14 L41,20 Z'/%3E%3Ccircle fill='%238a5518' cx='50' cy='50' r='11'/%3E%3C/svg%3E"); }
+        .gear-5 { width: 140px; height: 140px; top: 45%; right: 12%; animation: spinGear 18s linear infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23c9a040' d='M50,18 L54,22 L62,21 L65,29 L73,31 L71,39 L78,46 L72,54 L75,62 L67,64 L65,72 L57,69 L50,77 L43,71 L35,73 L33,65 L25,63 L28,54 L20,47 L27,39 L24,31 L32,29 L35,21 L43,23 Z'/%3E%3C/svg%3E"); }
+        .gear-6 { width: 170px; height: 170px; bottom: 22%; left: 8%; animation: spinGear 22s linear reverse; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23b8882a' d='M50,10 L56,16 L65,14 L70,24 L81,26 L79,37 L89,45 L81,54 L85,65 L74,68 L71,79 L60,75 L51,84 L42,78 L33,81 L29,71 L18,67 L21,56 L12,46 L20,37 L17,26 L28,23 L31,13 L42,18 Z'/%3E%3Ccircle fill='%237a4c12' cx='50' cy='50' r='10'/%3E%3C/svg%3E"); }
+
+        @keyframes spinGear {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vintage-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 40% 50%, rgba(210, 170, 50, 0.04), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Container principal com textura de vidro fosco */
+        .main-panel {
+            background: rgba(8, 12, 24, 0.7);
+            backdrop-filter: blur(14px);
+            border-radius: 56px;
+            padding: 28px 36px;
+            box-shadow: 0 30px 45px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(230, 190, 70, 0.5), inset 0 1px 2px rgba(255, 245, 180, 0.2);
+            text-align: center;
+            z-index: 20;
+            width: 660px;
+            max-width: 94vw;
+            transition: 0.2s;
+            border: 1px solid rgba(218, 165, 32, 0.45);
+        }
+
+        /* Display CRT */
+        .crt-display {
+            background: #020a02;
+            color: #1eff1e;
+            font-size: 56px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            padding: 20px 18px;
+            border-radius: 36px;
+            margin-bottom: 28px;
+            letter-spacing: 8px;
+            text-shadow: 0 0 6px #00ee00, 0 0 12px #00aa44;
+            box-shadow: inset 0 0 18px #2eff2e33, 0 12px 25px rgba(0, 0, 0, 0.5), 0 0 0 2px #e7bc4e;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crt-display::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, rgba(30, 255, 30, 0.04) 0px, rgba(30, 255, 30, 0.04) 2px, transparent 2px, transparent 8px);
+            pointer-events: none;
+        }
+
+        /* Indicador do modo ativo */
+        .mode-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 60px;
+            padding: 6px 18px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 200, 70, 0.5);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .mode-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 15px;
+            padding: 5px 14px;
+            border-radius: 40px;
+            transition: all 0.2s;
+            background: rgba(20, 20, 35, 0.7);
+            color: #bbaa77;
+        }
+
+        .mode-badge.active {
+            background: #e0a82022;
+            color: #ffe0a0;
+            text-shadow: 0 0 3px #ffcd7e;
+            border-bottom: 1px solid #ffcd7e;
+            box-shadow: 0 0 5px rgba(255, 205, 100, 0.3);
+        }
+
+        /* Grupo botões principais */
+        .button-cluster {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        button {
+            background: linear-gradient(145deg, #0e1322, #010101);
+            color: #ffdf8c;
+            border: none;
+            padding: 12px 26px;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            border-radius: 80px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 5px 0 #4a3410;
+            letter-spacing: 1.2px;
+            border: 1px solid rgba(255, 190, 70, 0.6);
+            backdrop-filter: blur(2px);
+        }
+
+        button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #3f2c0c;
+        }
+
+        button:hover {
+            background: linear-gradient(145deg, #212b44, #0a0e18);
+            color: #fff0bc;
+            border-color: #f5c542;
+            box-shadow: 0 6px 0 #6b4f18, 0 0 14px rgba(255, 190, 60, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .time-add-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin: 12px 0 8px;
+        }
+
+        .time-add-group button {
+            background: #1e190a;
+            border-color: #cb9e48;
+            color: #f7de9c;
+            min-width: 135px;
+            font-size: 16px;
+            box-shadow: 0 4px 0 #5e4518;
+        }
+
+        .reset-button {
+            background: #261e1c;
+            border-color: #b67b46;
+            color: #ecc897;
+            box-shadow: 0 4px 0 #643d1e;
+        }
+
+        .reset-button:hover {
+            background: #3f3028;
+            border-color: #eaad6a;
+        }
+
+        /* Notificação flutuante (refinada) */
+        .toast-msg {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: #000000cc;
+            backdrop-filter: blur(20px);
+            padding: 10px 22px;
+            border-radius: 60px;
+            color: #ffdd99;
+            font-family: monospace;
+            font-weight: bold;
+            border-left: 4px solid #ffbb44;
+            border-right: 4px solid #ffbb44;
+            box-shadow: 0 0 18px rgba(0,0,0,0.6);
+            z-index: 200;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        @keyframes pulseGlow {
+            0% { text-shadow: 0 0 3px #0f0; }
+            100% { text-shadow: 0 0 16px #0f0, 0 0 22px #0f0; }
+        }
+
+        .display-flash {
+            animation: pulseGlow 0.12s ease-out 2;
+        }
+
+        @media (max-width: 560px) {
+            .main-panel { padding: 18px 20px; }
+            .crt-display { font-size: 32px; letter-spacing: 3px; padding: 14px 8px; }
+            button { padding: 8px 14px; font-size: 12px; min-width: auto; }
+            .time-add-group button { min-width: 110px; font-size: 13px; }
+            .mode-badge { font-size: 12px; padding: 3px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="gears-container">
+        <div class="gear gear-1"></div>
+        <div class="gear gear-2"></div>
+        <div class="gear gear-3"></div>
+        <div class="gear gear-4"></div>
+        <div class="gear gear-5"></div>
+        <div class="gear gear-6"></div>
+    </div>
+    <div class="vintage-overlay"></div>
+
+    <div class="main-panel">
+        <!-- indicador de modo elegante -->
+        <div class="mode-indicator">
+            <div id="cronometroBadge" class="mode-badge active">⏱️ CRONÔMETRO</div>
+            <div id="timerBadge" class="mode-badge">⏳ TIMER</div>
+        </div>
+
+        <div class="crt-display" id="displayScreen">00:00:00</div>
+
+        <div class="button-cluster">
+            <button id="playPauseBtn">▶ INICIAR / PAUSAR</button>
+        </div>
+
+        <div class="time-add-group">
+            <button id="add5Btn">➕ +5 MIN</button>
+            <button id="add10Btn">➕ +10 MIN</button>
+            <button id="resetBtn" class="reset-button">⟳ ZERAR</button>
+        </div>
+    </div>
+
+    <div id="toastMsg" class="toast-msg"></div>
+
+    <script>
+        // ========== ESTADO REFINADO ==========
+        let currentSeconds = 0;        // sempre em segundos, nunca negativo
+        let isRunning = false;
+        let activeMode = "cronometro";  // "cronometro" ou "timer"
+        let timerInterval = null;
+
+        // Elementos DOM
+        const displayEl = document.getElementById("displayScreen");
+        const cronBadge = document.getElementById("cronometroBadge");
+        const timerBadge = document.getElementById("timerBadge");
+        const playPauseBtn = document.getElementById("playPauseBtn");
+        const add5Btn = document.getElementById("add5Btn");
+        const add10Btn = document.getElementById("add10Btn");
+        const resetBtn = document.getElementById("resetBtn");
+        const toast = document.getElementById("toastMsg");
+
+        // Exibe notificação não intrusiva
+        function showMessage(msg, isError = false) {
+            toast.textContent = msg;
+            toast.style.opacity = "1";
+            toast.style.transform = "translateX(-50%) scale(1)";
+            if (isError) toast.style.borderLeftColor = "#ff8866";
+            else toast.style.borderLeftColor = "#ffbb44";
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateX(-50%) scale(0.95)";
+            }, 1800);
+        }
+
+        // Formatação clássica hh:mm:ss
+        function formatTime(sec) {
+            const safeSec = Math.max(0, sec);
+            const h = Math.floor(safeSec / 3600);
+            const m = Math.floor((safeSec % 3600) / 60);
+            const s = safeSec % 60;
+            return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        // Atualiza o display com efeito de brilho sutil
+        function refreshDisplay() {
+            const newValue = formatTime(currentSeconds);
+            if (displayEl.innerText !== newValue) {
+                displayEl.innerText = newValue;
+                displayEl.classList.add("display-flash");
+                setTimeout(() => displayEl.classList.remove("display-flash"), 200);
+            } else {
+                displayEl.innerText = newValue;
+            }
+        }
+
+        // Para toda contagem ativa e libera recursos
+        function haltTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            isRunning = false;
+        }
+
+        // Inicia o loop baseado no modo atual (só chama se válido)
+        function startTimer() {
+            if (timerInterval) haltTimer();
+            
+            // Validação crítica para timer: se tempo zerado, não inicia
+            if (activeMode === "timer" && currentSeconds <= 0) {
+                isRunning = false;
+                showMessage("⏳ Timer sem tempo! Adicione +5 ou +10 minutos.", true);
+                refreshDisplay();
+                return;
+            }
+            
+            isRunning = true;
+            timerInterval = setInterval(() => {
+                if (!isRunning) return;
+                
+                if (activeMode === "cronometro") {
+                    currentSeconds++;
+                    refreshDisplay();
+                } 
+                else if (activeMode === "timer") {
+                    if (currentSeconds > 0) {
+                        currentSeconds--;
+                        refreshDisplay();
+                        if (currentSeconds === 0) {
+                            // Timer chegou ao fim: para automaticamente
+                            haltTimer();
+                            refreshDisplay();
+                            showMessage("⏰ TEMPO ESGOTADO! ⏰", false);
+                            // Brilho extra
+                            displayEl.classList.add("display-flash");
+                            setTimeout(() => displayEl.classList.remove("display-flash"), 400);
+                        }
+                    } else {
+                        // Caso segurança, força parada
+                        if (currentSeconds <= 0) {
+                            haltTimer();
+                            refreshDisplay();
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        // Alterna play/pause baseado no estado atual
+        function togglePlayPause() {
+            if (isRunning) {
+                haltTimer();
+                showMessage("⏸ Pausado", false);
+            } else {
+                startTimer();
+                if (isRunning) showMessage(`▶ ${activeMode === "cronometro" ? "Cronômetro" : "Timer"} iniciado`, false);
+                else if (activeMode === "timer" && currentSeconds <= 0) {
+                    // já mostrou erro no startTimer
+                }
+            }
+        }
+
+        // Atualiza visual dos badges e garante consistência visual
+        function updateModeUI() {
+            if (activeMode === "cronometro") {
+                cronBadge.classList.add("active");
+                timerBadge.classList.remove("active");
+                playPauseBtn.style.borderColor = "#ffd966cc";
+            } else {
+                timerBadge.classList.add("active");
+                cronBadge.classList.remove("active");
+                playPauseBtn.style.borderColor = "#ffaa66cc";
+            }
+        }
+
+        // Troca para modo cronômetro (para contagem e reseta flag de rodagem)
+        function setCronometroMode() {
+            if (activeMode === "cronometro") {
+                togglePlayPause();
+                return;
+            }
+            // Mudando modo: para contagem, mantém o tempo atual
+            haltTimer();
+            activeMode = "cronometro";
+            updateModeUI();
+            refreshDisplay();
+            // feedback visual
+            showMessage("Modo CRONÔMETRO ativado", false);
+        }
+
+        // Troca para modo timer
+        function setTimerMode() {
+            if (activeMode === "timer") {
+                togglePlayPause();
+                return;
+            }
+            haltTimer();
+            activeMode = "timer";
+            updateModeUI();
+            refreshDisplay();
+            if (currentSeconds === 0) {
+                showMessage("Modo TIMER – adicione minutos para iniciar", false);
+            } else {
+                showMessage("Modo TIMER ativado", false);
+            }
+        }
+
+        // Adiciona minutos preservando lógica e impedindo overflow estranho
+        function addMinutes(min) {
+            const wasRunning = isRunning;
+            if (wasRunning) haltTimer();   // pausa para adicionar suavemente
+            
+            currentSeconds += min * 60;
+            if (currentSeconds < 0) currentSeconds = 0;
+            refreshDisplay();
+            
+            // Se estava rodando antes e é timer, reavalia. Se for cronômetro, re-ativa normalmente.
+            if (wasRunning) {
+                if (activeMode === "cronometro") {
+                    startTimer();
+                } else if (activeMode === "timer") {
+                    if (currentSeconds > 0) {
+                        startTimer();
+                    } else {
+                        isRunning = false;
+                        showMessage("Timer zerado, adicione mais tempo", false);
+                    }
+                }
+            }
+            showMessage(`⏲️ +${min} minuto(s) adicionado`, false);
+        }
+
+        // Reset completo: zera tempo, para contagem e mantém modo
+        function fullReset() {
+            const wasRunning = isRunning;
+            haltTimer();
+            currentSeconds = 0;
+            refreshDisplay();
+            if (wasRunning && activeMode === "timer") {
+                // não reactiva automaticamente
+            }
+            showMessage("Tempo zerado", false);
+        }
+
+        // ========== VINCULAÇÃO DOS EVENTOS ==========
+        playPauseBtn.addEventListener("click", togglePlayPause);
+        add5Btn.addEventListener("click", () => addMinutes(5));
+        add10Btn.addEventListener("click", () => addMinutes(10));
+        resetBtn.addEventListener("click", fullReset);
+        
+        // badges também funcionam como toggle de modo
+        cronBadge.addEventListener("click", setCronometroMode);
+        timerBadge.addEventListener("click", setTimerMode);
+        
+        // Inicialização garantida
+        currentSeconds = 0;
